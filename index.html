@@ -306,8 +306,8 @@ body{background:#efe9dd;color:#22211d;font-family:"SF Arabic","Geeza Pro","Segoe
 
 
 /* ---- v2 layout fixes ---- */
-.adab-reader{height:min(72vh,680px);min-height:400px;padding-bottom:2px;}
-@media (min-width:768px){.adab-reader{height:680px;}}
+.adab-reader{height:calc(100dvh - 235px);min-height:380px;max-height:680px;padding-bottom:2px;}
+@media (min-width:768px){.adab-reader{height:min(calc(100dvh - 235px),680px);min-height:420px;}}
 .adab-pages{padding-bottom:150px;}
 .adab-bar{margin:0 10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));bottom:calc(6px + env(safe-area-inset-bottom));}
 .adab-row{display:flex;align-items:center;gap:10px;}
