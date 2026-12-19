@@ -620,14 +620,21 @@ window.PAGE_SRC={"1": "data:image/webp;base64,UklGRv4/AgBXRUJQVlA4IPI/AgCQxgqdAS
     return { w: pagesEl.offsetWidth, h: pagesEl.offsetHeight };
   }
 
-  function unitMaxLineWidth(unit) {
-    var el = pageEls[unit.p - 1], meta = META[unit.p - 1];
+  var pageLineW = {};
+  function pageMaxLineWidth(pageNo) {
+    if (pageLineW[pageNo]) return pageLineW[pageNo];
+    var el = pageEls[pageNo - 1], meta = META[pageNo - 1];
     if (!el) return 1;
     var pw = el.offsetWidth, best = 1;
-    for (var i = 0; i < unit.l.length; i++) {
-      var w = (unit.l[i][2] - unit.l[i][0]) / meta.w * pw;
-      if (w > best) best = w;
+    for (var u = 0; u < UNITS.length; u++) {
+      var unit = UNITS[u];
+      if (unit.p !== pageNo || !unit.l) continue;
+      for (var i = 0; i < unit.l.length; i++) {
+        var w = (unit.l[i][2] - unit.l[i][0]) / meta.w * pw;
+        if (w > best) best = w;
+      }
     }
+    pageLineW[pageNo] = best;
     return best;
   }
 
@@ -641,8 +648,8 @@ window.PAGE_SRC={"1": "data:image/webp;base64,UklGRv4/AgBXRUJQVlA4IPI/AgCQxgqdAS
     var z = userZoom;
     if (!shown) { tgt.z = z; tgt.x = 0; tgt.y = 0; return; }
     if (z > 1.001) {
-      /* never zoom past what keeps the widest line of this unit fully on screen */
-      var fit = (vw - 20) / Math.max(1, unitMaxLineWidth(shown));
+      /* never zoom past what keeps every line of this page fully on screen */
+      var fit = (vw - 16) / Math.max(1, pageMaxLineWidth(shown.p));
       if (fit < z) z = Math.max(1, fit);
     }
     tgt.z = z;
@@ -650,7 +657,7 @@ window.PAGE_SRC={"1": "data:image/webp;base64,UklGRv4/AgBXRUJQVlA4IPI/AgCQxgqdAS
     var meta = META[shown.p - 1];
     var r = activeLine(shown);
     var pw = el.offsetWidth, ph = el.offsetHeight;
-    var cx = el.offsetLeft + ((r[0] + r[2]) / 2) / meta.w * pw;
+    var cx = el.offsetLeft + pw * 0.5;
     var cy = el.offsetTop + ((r[1] + r[3]) / 2) / meta.h * ph;
     var tx = vw * 0.5 - cx * z;
     var ty = vh * 0.42 - cy * z;
